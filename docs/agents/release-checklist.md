@@ -19,10 +19,12 @@ example `v0.3.2` (tip `b501dd0`). The `version = "0.3.0"` field in
    `chore!(major): ...` (`.github/.config.cjs:4-12`).
 4. Owner: human — Run the local gates below and fix every failure.
 5. Owner: human — Open a PR from the version branch into `main`. Merge it.
-   Read the `## Release Preview` comment on that PR first; it names the next
-   tag and shows the release body (`changelog-preview.yml:5-6,190-216`).
-6. Owner: CI — A push to `main` merges `main` into `release`
-   (`autopromote.yml:4-6,24-25`). You do not touch `release`.
+   Preview the next tag and release body locally with
+   `node .github/scripts/release-preview.cjs` (install dependencies once with
+   `npm ci --prefix .github`; see `docs/dev/commit-changelog.md`). PRs get no
+   preview comment.
+6. Owner: human — Merge `main` into `release` by hand. Releases are manual;
+   pushes to `main` do not promote `release` automatically.
 7. Owner: CI — A push to `release` starts the release (`release.yml:3-6`,
    `_release.yml`): patch `Cargo.toml` and `Cargo.lock` (96-103), build the
    binaries (105-114), rename `[Unreleased]`, commit
@@ -54,10 +56,10 @@ head -12 CHANGELOG.md                      # want: "## X.Y.Z (date)" first
 
 Then open `https://github.com/FAZuH/hyprlay/releases/latest` and read the body.
 
-## Two observed paths into `main`
+## Promotion to `release`
 
-`autopromote.yml:4-6` reacts to any push to `main`. Both a merged PR (history:
-`e33220c Merge pull request #17 from FAZuH/v0.3.1`) and a direct push start a
-release. No file in this repo states which one is required; this checklist
-uses the PR path. A manual push to `release` also starts a release
-(`release.yml:3-6`), and it ships whatever `release` holds, so do not use it.
+Releases are manual. After the version branch PR is merged into `main`, merge
+`main` into `release` by hand; pushes to `main` do not start a release.
+
+A push to `release` starts a release (`release.yml:3-6`) and ships whatever
+`release` holds. Merge only reviewed `main` into it.
